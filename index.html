@@ -1,0 +1,2035 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Roblox Studio CodeHub — Biblioteca Interativa Luau</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+        href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Plus+Jakarta+Sans:wght@400;600;700;800&family=Space+Grotesk:wght@700&display=swap"
+        rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+
+    <style>
+        /* Paleta de cores e variáveis visuais do CodeHub */
+        :root {
+            --bg-dark: #060913;
+            --surface: #0e1424;
+            --card-bg: #121a2e;
+            --border-subtle: rgba(255, 255, 255, 0.08);
+            --cyan: #00f5d4;
+            --pink: #f72585;
+            --purple: #a855f7;
+            --amber: #fbbf24;
+            --emerald: #10b981;
+            --blue: #38bdf8;
+            --orange: #ff5e1a;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: var(--bg-dark);
+            background-image:
+                radial-gradient(circle at 15% 10%, rgba(0, 245, 212, 0.1) 0%, transparent 42%),
+                radial-gradient(circle at 85% 20%, rgba(247, 37, 133, 0.1) 0%, transparent 42%),
+                radial-gradient(circle at 50% 90%, rgba(168, 85, 247, 0.08) 0%, transparent 45%),
+                linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+            background-size: 100% 100%, 100% 100%, 100% 100%, 36px 36px, 36px 36px;
+            color: var(--text-main);
+            min-height: 100vh;
+            padding: 40px 20px 90px;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        /* Cabeçalho Hero */
+        .hub-header {
+            text-align: center;
+            margin-bottom: 36px;
+            animation: fadeDown 0.55s ease;
+        }
+
+        @keyframes fadeDown {
+            from {
+                opacity: 0;
+                transform: translateY(-18px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .academy-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(0, 245, 212, 0.1);
+            border: 1px solid rgba(0, 245, 212, 0.35);
+            color: var(--cyan);
+            padding: 6px 16px;
+            border-radius: 999px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.8rem;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            margin-bottom: 16px;
+        }
+
+        h1 {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: clamp(2.1rem, 4.5vw, 3.1rem);
+            line-height: 1.12;
+            background: linear-gradient(90deg, #ffffff 15%, var(--cyan) 55%, var(--pink) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 14px;
+        }
+
+        .hub-subtitle {
+            color: var(--text-muted);
+            font-size: 1.05rem;
+            max-width: 720px;
+            margin: 0 auto;
+            line-height: 1.6;
+        }
+
+        /* Barra de Filtros e Progresso */
+        .control-bar {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            background: rgba(14, 20, 36, 0.9);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--border-subtle);
+            border-radius: 16px;
+            padding: 14px 20px;
+            margin-bottom: 32px;
+        }
+
+        .filters {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .filter-btn {
+            background: #161f36;
+            color: var(--text-muted);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            padding: 9px 15px;
+            border-radius: 10px;
+            font-family: inherit;
+            font-size: 0.88rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .filter-btn:hover {
+            color: #ffffff;
+            border-color: var(--cyan);
+        }
+
+        .filter-btn.active {
+            background: var(--cyan);
+            color: #060913;
+            border-color: var(--cyan);
+            box-shadow: 0 0 16px rgba(0, 245, 212, 0.35);
+        }
+
+        .progress-pill {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.85rem;
+            color: var(--amber);
+            background: rgba(251, 191, 36, 0.1);
+            border: 1px solid rgba(251, 191, 36, 0.3);
+            padding: 9px 14px;
+            border-radius: 10px;
+        }
+
+        /* Grid de Cards */
+        .scripts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+            gap: 24px;
+        }
+
+        @keyframes cardPop {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .script-card {
+            --accent: var(--cyan);
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            background: var(--card-bg);
+            border: 1px solid var(--border-subtle);
+            border-top: 4px solid var(--accent);
+            border-radius: 18px;
+            padding: 22px;
+            color: inherit;
+            cursor: pointer;
+            transition: all 0.28s cubic-bezier(0.25, 0.8, 0.25, 1);
+            opacity: 0;
+            animation: cardPop 0.45s ease forwards;
+        }
+
+        .script-card:hover {
+            transform: translateY(-6px);
+            border-color: var(--accent);
+            box-shadow: 0 18px 38px rgba(0, 0, 0, 0.55), 0 0 24px color-mix(in srgb, var(--accent) 26%, transparent);
+            background: #162038;
+        }
+
+        .script-card:focus-visible {
+            outline: 2px solid var(--accent);
+            outline-offset: 3px;
+        }
+
+        .card-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+
+        .script-num {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.76rem;
+            font-weight: 700;
+            color: var(--accent);
+            background: color-mix(in srgb, var(--accent) 14%, transparent);
+            border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
+            padding: 4px 10px;
+            border-radius: 6px;
+        }
+
+        .check-done {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            color: var(--text-muted);
+            width: 34px;
+            height: 34px;
+            border-radius: 9px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            flex-shrink: 0;
+        }
+
+        .check-done:hover {
+            border-color: var(--emerald);
+            color: var(--emerald);
+            transform: scale(1.06);
+        }
+
+        .script-card.completed .check-done {
+            background: var(--emerald);
+            border-color: var(--emerald);
+            color: #060913;
+            box-shadow: 0 0 12px rgba(16, 185, 129, 0.45);
+        }
+
+        /* Palco de representação visual animada dentro de cada card */
+        .visual-stage {
+            position: relative;
+            height: 112px;
+            border-radius: 14px;
+            background: linear-gradient(180deg, rgba(6, 9, 19, 0.75) 0%, rgba(10, 16, 31, 0.95) 100%);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            margin-bottom: 16px;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Animação 1: Quebrar juntas / Lava */
+        @keyframes dummyDrop {
+
+            0%,
+            20% {
+                transform: translateY(-10px);
+                opacity: 1;
+            }
+
+            45% {
+                transform: translateY(10px);
+                opacity: 1;
+            }
+
+            55%,
+            100% {
+                transform: translateY(14px);
+                opacity: 0.2;
+            }
+        }
+
+        @keyframes limbLeft {
+
+            0%,
+            42% {
+                transform: translate(0, 0) rotate(0deg);
+                opacity: 1;
+            }
+
+            75%,
+            100% {
+                transform: translate(-22px, -10px) rotate(-42deg);
+                opacity: 0;
+            }
+        }
+
+        @keyframes limbRight {
+
+            0%,
+            42% {
+                transform: translate(0, 0) rotate(0deg);
+                opacity: 1;
+            }
+
+            75%,
+            100% {
+                transform: translate(22px, -12px) rotate(48deg);
+                opacity: 0;
+            }
+        }
+
+        @keyframes limbDown {
+
+            0%,
+            42% {
+                transform: translate(0, 0);
+                opacity: 1;
+            }
+
+            75%,
+            100% {
+                transform: translate(6px, 12px) rotate(24deg);
+                opacity: 0;
+            }
+        }
+
+        .anim-lava-head {
+            animation: dummyDrop 2.4s infinite ease-in;
+        }
+
+        .anim-lava-left {
+            animation: limbLeft 2.4s infinite ease-out;
+            transform-origin: center;
+        }
+
+        .anim-lava-right {
+            animation: limbRight 2.4s infinite ease-out;
+            transform-origin: center;
+        }
+
+        .anim-lava-leg {
+            animation: limbDown 2.4s infinite ease-out;
+            transform-origin: center;
+        }
+
+        /* Animação 2: Velocidade & Pulo */
+        @keyframes speedDash {
+            0% {
+                transform: translate(-18px, 6px) scaleY(1);
+            }
+
+            35% {
+                transform: translate(4px, -16px) scaleY(1.12);
+            }
+
+            65% {
+                transform: translate(22px, 6px) scaleY(0.9);
+            }
+
+            100% {
+                transform: translate(42px, 6px) scaleY(1);
+                opacity: 0.7;
+            }
+        }
+
+        @keyframes speedLine {
+            0% {
+                transform: translateX(24px);
+                opacity: 0;
+            }
+
+            50% {
+                opacity: 0.9;
+            }
+
+            100% {
+                transform: translateX(-28px);
+                opacity: 0;
+            }
+        }
+
+        .anim-jump-runner {
+            animation: speedDash 1.4s infinite ease-in-out;
+        }
+
+        .anim-speed-streak {
+            animation: speedLine 0.9s infinite linear;
+        }
+
+        /* Animação 3: Multiplicar blocos em sequência */
+        @keyframes blockSpawn1 {
+
+            0%,
+            15% {
+                opacity: 0;
+                transform: translateY(8px) scale(0.7);
+            }
+
+            30%,
+            90% {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+
+            100% {
+                opacity: 0;
+            }
+        }
+
+        @keyframes blockSpawn2 {
+
+            0%,
+            32% {
+                opacity: 0;
+                transform: translateY(8px) scale(0.7);
+            }
+
+            48%,
+            90% {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+
+            100% {
+                opacity: 0;
+            }
+        }
+
+        @keyframes blockSpawn3 {
+
+            0%,
+            50% {
+                opacity: 0;
+                transform: translateY(8px) scale(0.7);
+            }
+
+            66%,
+            90% {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+
+            100% {
+                opacity: 0;
+            }
+        }
+
+        .anim-blk-1 {
+            animation: blockSpawn1 2.2s infinite ease-out;
+        }
+
+        .anim-blk-2 {
+            animation: blockSpawn2 2.2s infinite ease-out;
+        }
+
+        .anim-blk-3 {
+            animation: blockSpawn3 2.2s infinite ease-out;
+        }
+
+        /* Animação 4: Deslizar no gelo */
+        @keyframes iceGlide {
+            0% {
+                transform: translateX(-24px);
+            }
+
+            50% {
+                transform: translateX(22px);
+            }
+
+            100% {
+                transform: translateX(-24px);
+            }
+        }
+
+        .anim-ice-skater {
+            animation: iceGlide 2.2s infinite ease-in-out;
+        }
+
+        /* Animação 5: Dia ensolarado */
+        @keyframes sunPulse {
+
+            0%,
+            100% {
+                transform: scale(1) rotate(0deg);
+            }
+
+            50% {
+                transform: scale(1.1) rotate(25deg);
+            }
+        }
+
+        @keyframes cloudDrift {
+            0% {
+                transform: translateX(-14px);
+            }
+
+            50% {
+                transform: translateX(14px);
+            }
+
+            100% {
+                transform: translateX(-14px);
+            }
+        }
+
+        .anim-sun {
+            animation: sunPulse 3.6s infinite ease-in-out;
+            transform-origin: 76px 38px;
+        }
+
+        .anim-cloud-soft {
+            animation: cloudDrift 5s infinite ease-in-out;
+        }
+
+        /* Animação 6: Pôr do sol épico */
+        @keyframes sunsetSink {
+
+            0%,
+            100% {
+                transform: translateY(0px);
+            }
+
+            50% {
+                transform: translateY(7px);
+            }
+        }
+
+        .anim-sunset-orb {
+            animation: sunsetSink 4s infinite ease-in-out;
+        }
+
+        /* Animação 7: Noite de terror e neblina */
+        @keyframes fogShift {
+            0% {
+                transform: translateX(-18px);
+                opacity: 0.45;
+            }
+
+            50% {
+                transform: translateX(18px);
+                opacity: 0.85;
+            }
+
+            100% {
+                transform: translateX(-18px);
+                opacity: 0.45;
+            }
+        }
+
+        .anim-fog {
+            animation: fogShift 4.2s infinite ease-in-out;
+        }
+
+        /* Animação 8: Lua e baixa gravidade */
+        @keyframes moonFloat {
+
+            0%,
+            100% {
+                transform: translateY(6px);
+            }
+
+            50% {
+                transform: translateY(-14px);
+            }
+        }
+
+        .anim-low-grav {
+            animation: moonFloat 2.8s infinite ease-in-out;
+        }
+
+        /* Animação 9: Tempestade, chuva e raio */
+        @keyframes rainFall {
+            0% {
+                transform: translate(12px, -16px);
+                opacity: 0.9;
+            }
+
+            100% {
+                transform: translate(-10px, 24px);
+                opacity: 0.1;
+            }
+        }
+
+        @keyframes boltFlash {
+
+            0%,
+            72%,
+            100% {
+                opacity: 0.15;
+            }
+
+            76%,
+            80% {
+                opacity: 1;
+            }
+
+            78% {
+                opacity: 0.3;
+            }
+        }
+
+        .anim-rain {
+            animation: rainFall 0.9s infinite linear;
+        }
+
+        .anim-bolt {
+            animation: boltFlash 3.2s infinite;
+        }
+
+        /* Animação 10: Planeta alienígena */
+        @keyframes alienPulse {
+
+            0%,
+            100% {
+                transform: scale(1);
+                filter: drop-shadow(0 0 6px rgba(168, 85, 247, 0.6));
+            }
+
+            50% {
+                transform: scale(1.07);
+                filter: drop-shadow(0 0 12px rgba(0, 245, 212, 0.65));
+            }
+        }
+
+        .anim-alien {
+            animation: alienPulse 3s infinite ease-in-out;
+            transform-origin: center;
+        }
+
+        /* Animação 11: Ciclo de dia e noite */
+        @keyframes timeOrbit {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        .anim-orbit {
+            animation: timeOrbit 7s infinite linear;
+            transform-origin: 120px 64px;
+        }
+
+        .script-card h3 {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 1.24rem;
+            color: #ffffff;
+            margin-bottom: 8px;
+        }
+
+        .script-card p {
+            color: var(--text-muted);
+            font-size: 0.91rem;
+            line-height: 1.52;
+            margin-bottom: 12px;
+        }
+
+        /* Caixa de dica visual / localização rápida no card */
+        .card-meta-box {
+            background: rgba(9, 14, 28, 0.85);
+            border: 1px solid rgba(255, 255, 255, 0.07);
+            border-radius: 10px;
+            padding: 9px 12px;
+            font-size: 0.8rem;
+            color: #cbd5e1;
+            margin-bottom: 14px;
+            line-height: 1.42;
+        }
+
+        .card-meta-box strong {
+            color: var(--accent);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.76rem;
+        }
+
+        code {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.84em;
+            color: #e2e8f0;
+            background: rgba(255, 255, 255, 0.07);
+            padding: 1px 5px;
+            border-radius: 4px;
+        }
+
+        .card-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 13px;
+            border-top: 1px solid rgba(255, 255, 255, 0.07);
+            font-size: 0.82rem;
+            font-weight: 700;
+        }
+
+        .tech-tag {
+            font-family: 'JetBrains Mono', monospace;
+            color: var(--text-muted);
+            font-size: 0.76rem;
+        }
+
+        .open-cta {
+            color: var(--accent);
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: gap 0.2s ease;
+        }
+
+        .script-card:hover .open-cta {
+            gap: 10px;
+        }
+
+        /* Modal / Janela Interativa de Código */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(3, 6, 14, 0.82);
+            backdrop-filter: blur(8px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 18px;
+            z-index: 1000;
+            overflow-y: auto;
+        }
+
+        .modal-backdrop.open {
+            display: flex;
+            animation: modalFadeIn 0.22s ease;
+        }
+
+        @keyframes modalFadeIn {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        .modal-panel {
+            --modal-accent: var(--cyan);
+            width: 100%;
+            max-width: 820px;
+            max-height: 90vh;
+            background: #0d1324;
+            border: 1px solid color-mix(in srgb, var(--modal-accent) 45%, rgba(255, 255, 255, 0.12));
+            border-top: 4px solid var(--modal-accent);
+            border-radius: 20px;
+            box-shadow: 0 28px 70px rgba(0, 0, 0, 0.75);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 16px;
+            padding: 20px 24px;
+            background: rgba(18, 26, 46, 0.9);
+            border-bottom: 1px solid var(--border-subtle);
+        }
+
+        .modal-badge {
+            display: inline-block;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.74rem;
+            font-weight: 700;
+            color: var(--modal-accent);
+            background: color-mix(in srgb, var(--modal-accent) 15%, transparent);
+            padding: 4px 10px;
+            border-radius: 6px;
+            margin-bottom: 6px;
+        }
+
+        .modal-title {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 1.45rem;
+            color: #ffffff;
+        }
+
+        .btn-close-modal {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            color: #cbd5e1;
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+            flex-shrink: 0;
+        }
+
+        .btn-close-modal:hover {
+            background: rgba(247, 37, 133, 0.2);
+            border-color: var(--pink);
+            color: #ffffff;
+        }
+
+        .modal-body {
+            padding: 22px 24px 26px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .instruction-box {
+            background: rgba(0, 245, 212, 0.07);
+            border: 1px solid rgba(0, 245, 212, 0.28);
+            border-radius: 12px;
+            padding: 13px 15px;
+            font-size: 0.92rem;
+            line-height: 1.5;
+            color: #e2e8f0;
+        }
+
+        .instruction-box strong {
+            color: var(--cyan);
+            display: block;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.78rem;
+            margin-bottom: 4px;
+            text-transform: uppercase;
+        }
+
+        .tip-box {
+            background: rgba(251, 191, 36, 0.08);
+            border: 1px solid rgba(251, 191, 36, 0.28);
+            border-radius: 12px;
+            padding: 13px 15px;
+            font-size: 0.89rem;
+            line-height: 1.52;
+            color: #fde68a;
+        }
+
+        .tip-box strong {
+            color: var(--amber);
+            display: block;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.78rem;
+            margin-bottom: 4px;
+            text-transform: uppercase;
+        }
+
+        .code-toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            background: #141d34;
+            border: 1px solid rgba(255, 255, 255, 0.09);
+            border-bottom: none;
+            border-radius: 12px 12px 0 0;
+            padding: 10px 14px;
+        }
+
+        .code-lang-label {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: var(--modal-accent);
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+        }
+
+        .btn-copy-code {
+            background: var(--modal-accent);
+            color: #060913;
+            border: none;
+            border-radius: 8px;
+            padding: 8px 14px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.8rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            transition: all 0.2s ease;
+        }
+
+        .btn-copy-code:hover {
+            filter: brightness(1.08);
+            transform: translateY(-1px);
+        }
+
+        .btn-copy-code.copied {
+            background: var(--emerald);
+            color: #060913;
+        }
+
+        pre.lua-code {
+            background: #060913;
+            border: 1px solid rgba(255, 255, 255, 0.09);
+            border-radius: 0 0 12px 12px;
+            padding: 16px;
+            overflow-x: auto;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.84rem;
+            line-height: 1.58;
+            color: #f1f5f9;
+            tab-size: 4;
+            white-space: pre;
+        }
+
+        .modal-footer {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            padding: 14px 24px;
+            background: rgba(14, 20, 36, 0.95);
+            border-top: 1px solid var(--border-subtle);
+        }
+
+        .btn-modal-done {
+            background: rgba(16, 185, 129, 0.14);
+            color: #6ee7b7;
+            border: 1px solid rgba(16, 185, 129, 0.4);
+            border-radius: 10px;
+            padding: 9px 14px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.8rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            transition: all 0.2s ease;
+        }
+
+        .btn-modal-done:hover,
+        .btn-modal-done.is-done {
+            background: var(--emerald);
+            color: #060913;
+            border-color: var(--emerald);
+        }
+
+        .hub-footer {
+            text-align: center;
+            margin-top: 52px;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            line-height: 1.6;
+        }
+
+        /* Rodapé */
+        .hub-footer {
+            text-align: center;
+            margin-top: 56px;
+            padding-top: 28px;
+            border-top: 1px solid var(--border-subtle);
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .footer-dev {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            color: var(--text-main);
+            font-weight: 600;
+        }
+
+        .footer-code-tag {
+            font-family: 'JetBrains Mono', monospace;
+            color: var(--cyan);
+            font-weight: 700;
+        }
+
+        .footer-link {
+            color: var(--cyan);
+            text-decoration: none;
+            font-weight: 700;
+            border-bottom: 1px solid rgba(0, 245, 212, 0.35);
+            padding-bottom: 2px;
+            transition: color 0.2s ease, border-color 0.2s ease;
+        }
+
+        .footer-link:hover {
+            color: #ffffff;
+            border-color: #ffffff;
+        }
+
+        .footer-courses-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(0, 245, 212, 0.08);
+            border: 1px solid rgba(0, 245, 212, 0.3);
+            color: var(--cyan);
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 0.88rem;
+            padding: 9px 16px;
+            border-radius: 10px;
+            transition: all 0.2s ease;
+        }
+
+        .footer-courses-link:hover {
+            background: rgba(0, 245, 212, 0.18);
+            transform: translateY(-2px);
+        }
+
+
+        @media (max-width: 720px) {
+            .control-bar {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .progress-pill {
+                justify-content: center;
+            }
+
+            .modal-header {
+                padding: 16px 18px;
+            }
+
+            .modal-body {
+                padding: 16px 18px 20px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <header class="hub-header">
+            <span class="academy-badge"><i class="fas fa-gamepad"></i> ROBLOX STUDIO // BIBLIOTECA LUAU</span>
+           
+            <h1>Central de Códigos Roblox</h1>
+            <p class="hub-subtitle">
+                Clique em qualquer card para abrir a janela interativa com o código Luau pronto para copiar, onde criar
+                o script no Explorer e como personalizar cada efeito.
+            </p>
+             <span class="academy-badge"><i class="fas fa-gamepad"></i> DESENVOLVIDO POR CRIEGAMES</span>
+        </header>
+
+        <!-- Barra de Filtros e Progresso -->
+        <div class="control-bar">
+            <div class="filters" role="group" aria-label="Filtrar scripts por categoria">
+                <button type="button" class="filter-btn active" data-filter="todos">Todos (11)</button>
+                <button type="button" class="filter-btn" data-filter="mecanicas">Mecânicas &amp; Partes (4)</button>
+                <button type="button" class="filter-btn" data-filter="clima">Clima &amp; Tempo (7)</button>
+            </div>
+
+            <div class="progress-pill">
+                <i class="fas fa-trophy"></i>
+                <span id="contador-concluidas">0 / 11 CONCLUÍDOS</span>
+            </div>
+        </div>
+
+        <!-- Grid Preenchido Dinamicamente -->
+        <main class="scripts-grid" id="scriptsGrid" aria-live="polite"></main>
+
+        <footer class="hub-footer">
+            <p class="footer-dev">
+                Desenvolvido por <span class="footer-code-tag">&lt;/&gt;</span>
+                <a href="https://instagram.com/tatiladurao" target="_blank" rel="noopener noreferrer"
+                    class="footer-link">
+                    <i class="fab fa-instagram"></i> @tatiladurao
+                </a>
+            </p>
+            <a href="https://criegames.netlify.app/" target="_blank" rel="noopener noreferrer"
+                class="footer-courses-link">
+                <i class="fas fa-graduation-cap"></i> Clique para saber mais sobre os cursos
+                <i class="fas fa-arrow-up-right-from-square"></i>
+            </a>
+        </footer>
+
+    </div>
+
+    <!-- Modal / Janela Interativa para Copiar Código Luau -->
+    <div class="modal-backdrop" id="codeModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+        <div class="modal-panel" id="modalPanel">
+            <div class="modal-header">
+                <div>
+                    <span class="modal-badge" id="modalBadge">SCRIPT #01</span>
+                    <h2 class="modal-title" id="modalTitle">Título do Script</h2>
+                </div>
+                <button type="button" class="btn-close-modal" id="closeModalBtn" aria-label="Fechar janela">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+
+            <div class="modal-body">
+                <div class="instruction-box">
+                    <strong><i class="fas fa-folder-tree"></i> Onde criar o script no Roblox Studio</strong>
+                    <div id="modalLocation"></div>
+                </div>
+
+                <div class="tip-box" id="modalTipBox">
+                    <strong><i class="fas fa-sliders"></i> Instruções e Observações</strong>
+                    <div id="modalTip"></div>
+                </div>
+
+                <div>
+                    <div class="code-toolbar">
+                        <span class="code-lang-label"><i class="fas fa-code"></i> LUAU / LUA</span>
+                        <button type="button" class="btn-copy-code" id="copyCodeBtn">
+                            <i class="fas fa-copy"></i> <span id="copyBtnText">Copiar Código</span>
+                        </button>
+                    </div>
+                    <pre class="lua-code" id="modalCodeBlock"></pre>
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" class="btn-modal-done" id="modalToggleDoneBtn">
+                    <i class="fas fa-check"></i> <span id="modalDoneText">Marcar como concluído</span>
+                </button>
+                <span id="modalStatusMsg" style="font-size: 0.82rem; color: var(--text-muted);"></span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * Catálogo completo dos 11 scripts Luau solicitados, na ordem exata.
+         * Cada item contém metadados, onde criar no Explorer, instruções visuais/observações e código completo.
+         */
+        const SCRIPTS_ROBLOX = [
+            {
+                id: "s1",
+                num: "SCRIPT #01",
+                category: "mecanicas",
+                categoryLabel: "MECÂNICA • PART",
+                accent: "#ff5e1a",
+                title: "Quebrar Juntas / Chão de Lava",
+                summary: "Quando um jogador encosta na parte, o script encontra o Humanoid e chama BreakJoints() para quebrar/separar as partes do personagem.",
+                cardHint: "<strong>Explorer:</strong> <code>Workspace → Part (Lava) → Script</code>",
+                location: "No Explorer do Roblox Studio, selecione a <code>Part</code> do chão de lava dentro de <code>Workspace</code>, clique no <strong>+</strong> ao lado dela e adicione um <code>Script</code> (script normal de servidor).",
+                tip: "Ao tocar na <code>Part</code>, o personagem perde a conexão das juntas (<code>BreakJoints()</code>) e se desmonta. Ideal para pisos de lava ou armadilhas.",
+                visualType: "lava",
+                code: `local chao = script.Parent
+
+local function quandoEncostar(quemEncostou)
+\tlocal jogador = quemEncostou.Parent:FindFirstChildOfClass("Humanoid")
+\tif jogador then
+\t\tjogador.Parent:BreakJoints() --quebrar juntas
+\tend
+end
+
+chao.Touched:Connect(quandoEncostar)`
+            },
+            {
+                id: "s2",
+                num: "SCRIPT #02",
+                category: "mecanicas",
+                categoryLabel: "MECÂNICA • HUMANOID",
+                accent: "#00f5d4",
+                title: "Aumentar Velocidade / Pulo",
+                summary: "Detecta o toque do jogador na parte e altera a propriedade WalkSpeed do Humanoid para 70.",
+                cardHint: "<strong>Explorer:</strong> <code>Workspace → Part → Script</code> • <em>Nota sobre pulo</em>",
+                location: "No Explorer do Roblox Studio, abra a <code>Part</code> dentro de <code>Workspace</code>, clique no <strong>+</strong> e insira um <code>Script</code> normal.",
+                tip: "Este código altera <code>jogador.WalkSpeed = 70</code> (velocidade de corrida). Caso queira aumentar também o pulo no Roblox, você pode usar <code>jogador.JumpPower = 90</code> (com <code>UseJumpPower</code> ativado no Humanoid) ou <code>jogador.JumpHeight = 15</code>.",
+                visualType: "jump",
+                code: `local objeto = script.Parent
+
+local function quandoEncostar(queEncostou)
+\tlocal jogador = queEncostou.Parent:FindFirstChildOfClass("Humanoid")
+\t
+\tif jogador then
+\t\tjogador.WalkSpeed=70
+
+\tend
+end
+
+objeto.Touched:Connect(quandoEncostar)`
+            },
+            {
+                id: "s3",
+                num: "SCRIPT #03",
+                category: "mecanicas",
+                categoryLabel: "MECÂNICA • MULTIPLICAR",
+                accent: "#38bdf8",
+                title: "Cria 13 Blocos à Frente Quando Tocado",
+                summary: "Ao ser tocada uma vez, gera uma sequência de blocos de gelo ancorados à frente da parte inicial.",
+                cardHint: "<strong>Mudar Qtd:</strong> <code>13</code> • <strong>Direção:</strong> <code>Vector3.new(X, Y, Z)</code>",
+                location: "No Explorer do Roblox Studio, selecione a <code>Part</code> inicial dentro de <code>Workspace</code> e adicione um <code>Script</code> normal dentro dela.",
+                tip: "<strong>Como personalizar:</strong> (1) Para mudar a quantidade de blocos, altere o número <code>13</code> em <code>for i = 1, 13 do</code>. (2) Para mudar a direção onde os blocos surgem, altere os valores <code>X, Y, Z</code> em <code>Vector3.new(0, 0, i * -10)</code> — por exemplo: <code>X</code> para esquerda/direita, <code>Y</code> para subir/descer e <code>Z</code> para frente/trás. (3) Lembre-se de garantir <code>local inicio = script.Parent.Position</code> como ponto de partida.",
+                visualType: "blocks",
+                code: `local jaCriou = false
+local inicio = script.Parent.Position
+
+local function quandoEncostar(quemencostou)
+\tif jaCriou then return end
+\tlocal jogador = quemencostou.Parent:FindFirstChildOfClass("Humanoid")
+\tif jogador then
+\t\tjaCriou = true
+\t\t
+\t\tfor i = 1, 13 do
+\t\t\tlocal bloco = Instance.new("Part")
+\t\t\tbloco.Size = Vector3.new(8, 1, 8)
+\t\t\tbloco.Position = inicio + Vector3.new(0, 0, i * -10)
+\t\t\tbloco.Anchored = true
+\t\t\tbloco.Color = Color3.fromRGB(37, 255, 255)
+\t\t\tbloco.Material = Enum.Material.Ice
+\t\t\tbloco.Parent = workspace
+\t\tend
+\tend
+end
+
+script.Parent.Touched:Connect(quandoEncostar)`
+            },
+            {
+                id: "s4",
+                num: "SCRIPT #04",
+                category: "mecanicas",
+                categoryLabel: "MECÂNICA • FÍSICA",
+                accent: "#22d3ee",
+                title: "Efeito de Gelo / Deslizar sobre o Bloco",
+                summary: "Aplica propriedades físicas de baixo atrito (Friction = 0.01) para o personagem deslizar/patinar sobre o bloco.",
+                cardHint: "<strong>Explorer:</strong> <code>Workspace → Part (Gelo) → Script</code> • <em>Corrigido</em>",
+                location: "No Explorer do Roblox Studio, selecione a <code>Part</code> do bloco de gelo dentro de <code>Workspace</code> e crie um <code>Script</code> normal dentro dela.",
+                tip: "<strong>Revisão do código:</strong> no rascunho original, <code>bloco</code> não havia sido definido com <code>local bloco = script.Parent</code> e faltava conectar o evento <code>bloco.Touched:Connect(quandoEncostar)</code>. O código abaixo já está corrigido e pronto para funcionar.",
+                visualType: "ice",
+                code: `local bloco = script.Parent
+
+local function quandoEncostar(quemencostou)
+\tlocal jogador = quemencostou.Parent:FindFirstChildOfClass("Humanoid")
+\tif jogador then
+\t\t-- Deixa o bloco super escorregadio (Friction = 0.01, FrictionWeight = 100)
+\t\tbloco.CustomPhysicalProperties = PhysicalProperties.new(0.7, 0.01, 0.5, 100, 1)
+\t\tbloco.Parent = workspace
+\tend
+end
+
+bloco.Touched:Connect(quandoEncostar)`
+            },
+            {
+                id: "s5",
+                num: "SCRIPT #05",
+                category: "clima",
+                categoryLabel: "CLIMA • AMBIENTE",
+                accent: "#fbbf24",
+                title: "Cenário: Dia Ensolarado",
+                summary: "Configura o ambiente com sol forte ao meio-dia, ar limpo, poucas nuvens, gravidade normal e brisa leve.",
+                cardHint: "<strong>Explorer:</strong> <code>ServerScriptService → Script</code>",
+                location: "No Explorer do Roblox Studio, vá até <code>ServerScriptService</code>, clique no <strong>+</strong> e adicione um <code>Script</code> normal.",
+                tip: "Mantém a estrutura padrão com <code>Lighting</code>, <code>Atmosphere</code>, <code>Clouds</code> e <code>Workspace</code> já configurada para o cenário <code>\"DIA_ENSOLARADO\"</code>.",
+                visualType: "sunny",
+                code: `local Lighting = game:GetService("Lighting")
+local Workspace = game:GetService("Workspace")
+local SoundService = game:GetService("SoundService")
+
+-- Prepara os objetos visuais de céu e terreno automaticamente
+local atmosfera = Lighting:FindFirstChildOfClass("Atmosphere") or Instance.new("Atmosphere", Lighting)
+local terreno = Workspace:FindFirstChildOfClass("Terrain")
+local nuvens = terreno:FindFirstChildOfClass("Clouds") or Instance.new("Clouds", terreno)
+
+local cenarioEscolhido = "DIA_ENSOLARADO"
+
+if cenarioEscolhido == "DIA_ENSOLARADO" then
+\tLighting.ClockTime = 12 -- Meio-dia
+\tLighting.Brightness = 3 -- Sol forte
+\tLighting.Ambient = Color3.fromRGB(130, 150, 170)
+\tLighting.OutdoorAmbient = Color3.fromRGB(150, 170, 190)
+
+\tatmosfera.Density = 0.2 -- Ar limpo
+\tatmosfera.Color = Color3.fromRGB(199, 225, 255)
+\tatmosfera.Haze = 0.4
+
+\tnuvens.Cover = 0.25 -- Poucas nuvens
+\tnuvens.Density = 0.35
+\tnuvens.Color = Color3.fromRGB(255, 255, 255)
+
+\tWorkspace.Gravity = 196.2 -- Gravidade normal da Terra
+\tWorkspace.GlobalWind = Vector3.new(5, 0, 2) -- Brisa leve
+end
+
+print("✅ Painel de Ambiente carregado! Cenário ativo: " .. cenarioEscolhido)`
+            },
+            {
+                id: "s6",
+                num: "SCRIPT #06",
+                category: "clima",
+                categoryLabel: "CLIMA • AMBIENTE",
+                accent: "#ff5e1a",
+                title: "Cenário: Pôr do Sol Épico",
+                summary: "Cria um Golden Hour alaranjado próximo às 18h com brilho solar quente, neblina suave e nuvens douradas.",
+                cardHint: "<strong>Explorer:</strong> <code>ServerScriptService → Script</code>",
+                location: "No Explorer do Roblox Studio, vá até <code>ServerScriptService</code>, clique no <strong>+</strong> e adicione um <code>Script</code> normal.",
+                tip: "Ativa o cenário <code>\"POR_DO_SOL_EPICO\"</code> ajustando <code>Lighting.ClockTime = 17.8</code>, cores quentes na <code>Atmosphere</code> e <code>Clouds</code>.",
+                visualType: "sunset",
+                code: `local Lighting = game:GetService("Lighting")
+local Workspace = game:GetService("Workspace")
+local SoundService = game:GetService("SoundService")
+
+-- Prepara os objetos visuais de céu e terreno automaticamente
+local atmosfera = Lighting:FindFirstChildOfClass("Atmosphere") or Instance.new("Atmosphere", Lighting)
+local terreno = Workspace:FindFirstChildOfClass("Terrain")
+local nuvens = terreno:FindFirstChildOfClass("Clouds") or Instance.new("Clouds", terreno)
+
+local cenarioEscolhido = "POR_DO_SOL_EPICO"
+
+if cenarioEscolhido == "POR_DO_SOL_EPICO" then
+\tLighting.ClockTime = 17.8 -- Quase 18h (Golden Hour)
+\tLighting.Brightness = 2.5
+\tLighting.Ambient = Color3.fromRGB(120, 80, 70)
+\tLighting.OutdoorAmbient = Color3.fromRGB(180, 110, 80)
+
+\tatmosfera.Density = 0.4
+\tatmosfera.Color = Color3.fromRGB(255, 150, 90) -- Céu alaranjado
+\tatmosfera.Decay = Color3.fromRGB(255, 100, 50)
+\tatmosfera.Glare = 0.8 -- Brilho ao olhar para o sol
+\tatmosfera.Haze = 2.5
+
+\tnuvens.Cover = 0.65
+\tnuvens.Density = 0.7
+\tnuvens.Color = Color3.fromRGB(255, 180, 140)
+
+\tWorkspace.Gravity = 196.2
+\tWorkspace.GlobalWind = Vector3.new(8, 0, 4)
+end
+
+print("✅ Painel de Ambiente carregado! Cenário ativo: " .. cenarioEscolhido)`
+            },
+            {
+                id: "s7",
+                num: "SCRIPT #07",
+                category: "clima",
+                categoryLabel: "CLIMA • AMBIENTE",
+                accent: "#a855f7",
+                title: "Cenário: Noite de Terror e Neblina",
+                summary: "Transforma o mapa em meia-noite escura com névoa densa, céu fechado e vento sombrio.",
+                cardHint: "<strong>Explorer:</strong> <code>ServerScriptService → Script</code>",
+                location: "No Explorer do Roblox Studio, vá até <code>ServerScriptService</code>, clique no <strong>+</strong> e adicione um <code>Script</code> normal.",
+                tip: "Ativa o cenário <code>\"NOITE_TERROR_NEBLINA\"</code> com baixa iluminação (<code>Brightness = 0.3</code>) e alta densidade de atmosfera e névoa.",
+                visualType: "nightfog",
+                code: `local Lighting = game:GetService("Lighting")
+local Workspace = game:GetService("Workspace")
+local SoundService = game:GetService("SoundService")
+
+-- Prepara os objetos visuais de céu e terreno automaticamente
+local atmosfera = Lighting:FindFirstChildOfClass("Atmosphere") or Instance.new("Atmosphere", Lighting)
+local terreno = Workspace:FindFirstChildOfClass("Terrain")
+local nuvens = terreno:FindFirstChildOfClass("Clouds") or Instance.new("Clouds", terreno)
+
+local cenarioEscolhido = "NOITE_TERROR_NEBLINA"
+
+if cenarioEscolhido == "NOITE_TERROR_NEBLINA" then
+\tLighting.ClockTime = 0 -- Meia-noite
+\tLighting.Brightness = 0.3 -- Bem escuro
+\tLighting.Ambient = Color3.fromRGB(15, 20, 30)
+\tLighting.OutdoorAmbient = Color3.fromRGB(20, 25, 40)
+
+\tatmosfera.Density = 0.75 -- Neblina muito densa
+\tatmosfera.Color = Color3.fromRGB(30, 40, 55)
+\tatmosfera.Decay = Color3.fromRGB(10, 15, 20)
+\tatmosfera.Haze = 8 -- Névoa pesada
+
+\tnuvens.Cover = 0.9 -- Céu totalmente nublado
+\tnuvens.Density = 0.9
+\tnuvens.Color = Color3.fromRGB(40, 45, 55)
+
+\tWorkspace.Gravity = 196.2
+\tWorkspace.GlobalWind = Vector3.new(12, 0, -8)
+end
+
+print("✅ Painel de Ambiente carregado! Cenário ativo: " .. cenarioEscolhido)`
+            },
+            {
+                id: "s8",
+                num: "SCRIPT #08",
+                category: "clima",
+                categoryLabel: "CLIMA • GRAVIDADE",
+                accent: "#38bdf8",
+                title: "Cenário: Lua e Baixa Gravidade",
+                summary: "Reduz a gravidade do Workspace para 32, remove nuvens densas e deixa o céu noturno sem vento.",
+                cardHint: "<strong>Explorer:</strong> <code>ServerScriptService → Script</code>",
+                location: "No Explorer do Roblox Studio, vá até <code>ServerScriptService</code>, clique no <strong>+</strong> e adicione um <code>Script</code> normal.",
+                tip: "Ativa o cenário <code>\"LUA_BAIXA_GRAVIDADE\"</code> com <code>Workspace.Gravity = 32</code> para saltos bem altos e <code>GlobalWind = Vector3.zero</code>.",
+                visualType: "moon",
+                code: `local Lighting = game:GetService("Lighting")
+local Workspace = game:GetService("Workspace")
+local SoundService = game:GetService("SoundService")
+
+-- Prepara os objetos visuais de céu e terreno automaticamente
+local atmosfera = Lighting:FindFirstChildOfClass("Atmosphere") or Instance.new("Atmosphere", Lighting)
+local terreno = Workspace:FindFirstChildOfClass("Terrain")
+local nuvens = terreno:FindFirstChildOfClass("Clouds") or Instance.new("Clouds", terreno)
+
+local cenarioEscolhido = "LUA_BAIXA_GRAVIDADE"
+
+if cenarioEscolhido == "LUA_BAIXA_GRAVIDADE" then
+\tLighting.ClockTime = 2 -- Noite estrelada
+\tLighting.Brightness = 1.5
+\tLighting.Ambient = Color3.fromRGB(40, 40, 50)
+\tLighting.OutdoorAmbient = Color3.fromRGB(60, 60, 70)
+
+\tatmosfera.Density = 0.05 -- Quase sem atmosfera (vácuo)
+\tatmosfera.Haze = 0
+
+\tnuvens.Cover = 0 -- Sem nuvens no espaço
+\tWorkspace.Gravity = 32 -- Gravidade lunar (pulos super altos!)
+\tWorkspace.GlobalWind = Vector3.new(0, 0, 0) -- Sem vento no vácuo
+end
+
+print("✅ Painel de Ambiente carregado! Cenário ativo: " .. cenarioEscolhido)`
+            },
+            {
+                id: "s9",
+                num: "SCRIPT #09",
+                category: "clima",
+                categoryLabel: "CLIMA • TEMPESTADE",
+                accent: "#00f5d4",
+                title: "Cenário: Tempestade e Ventania",
+                summary: "Gera céu carregado, vento forte, chuva inclinada com partículas, sons de chuva/trovão e clarões de raio.",
+                cardHint: "<strong>Explorer:</strong> <code>ServerScriptService → Script</code>",
+                location: "No Explorer do Roblox Studio, vá até <code>ServerScriptService</code>, clique no <strong>+</strong> e adicione um <code>Script</code> normal.",
+                tip: "Ativa o cenário <code>\"TEMPESTADE_VENTANIA\"</code> e liga <code>ativarChuvaERaios = true</code>, criando automaticamente a área de chuva, partículas, sons e loop de relâmpagos.",
+                visualType: "storm",
+                code: `local Lighting = game:GetService("Lighting")
+local Workspace = game:GetService("Workspace")
+local SoundService = game:GetService("SoundService")
+
+-- Prepara os objetos visuais de céu e terreno automaticamente
+local atmosfera = Lighting:FindFirstChildOfClass("Atmosphere") or Instance.new("Atmosphere", Lighting)
+local terreno = Workspace:FindFirstChildOfClass("Terrain")
+local nuvens = terreno:FindFirstChildOfClass("Clouds") or Instance.new("Clouds", terreno)
+
+local cenarioEscolhido = "TEMPESTADE_VENTANIA"
+local ativarChuvaERaios = false
+
+if cenarioEscolhido == "TEMPESTADE_VENTANIA" then
+\tLighting.ClockTime = 15 -- Tarde fechada
+\tLighting.Brightness = 0.8
+\tLighting.Ambient = Color3.fromRGB(50, 60, 70)
+\tLighting.OutdoorAmbient = Color3.fromRGB(60, 70, 85)
+
+\tatmosfera.Density = 0.65
+\tatmosfera.Color = Color3.fromRGB(80, 95, 110)
+\tatmosfera.Haze = 6
+
+\tnuvens.Cover = 1.0 -- Céu 100% coberto
+\tnuvens.Density = 1.0 -- Nuvens pesadas de chuva
+\tnuvens.Color = Color3.fromRGB(60, 65, 75)
+
+\tWorkspace.Gravity = 196.2
+\tWorkspace.GlobalWind = Vector3.new(60, 5, 45) -- Vento muito forte!
+\tativarChuvaERaios = true -- Liga as partículas de chuva e relâmpagos!
+end
+
+if ativarChuvaERaios then
+\t-- 1. Cria uma grande nuvem invisível sobre o mapa para gerar chuva
+\tlocal spawn = Workspace:FindFirstChildOfClass("SpawnLocation")
+\tlocal posicaoCentro = spawn and spawn.Position or Vector3.new(0, 0, 0)
+
+\tlocal nuvemChuva = Instance.new("Part")
+\tnuvemChuva.Name = "AreaDeChuvaGlobal"
+\tnuvemChuva.Size = Vector3.new(300, 1, 300) -- Cobre uma área de 300x300 studs ao redor do Spawn
+\tnuvemChuva.Position = posicaoCentro + Vector3.new(0, 60, 0) -- Fica 60 studs acima do chão
+\tnuvemChuva.Transparency = 1
+\tnuvemChuva.CanCollide = false
+\tnuvemChuva.Anchored = true
+\tnuvemChuva.CastShadow = false
+\tnuvemChuva.Parent = Workspace
+
+\t-- 2. Cria as gotas de chuva (Partículas)
+\tlocal gotas = Instance.new("ParticleEmitter")
+\tgotas.Texture = "rbxassetid://241650934" -- Textura de gota de chuva
+\tgotas.Rate = 1000 -- Quantidade de gotas por segundo
+\tgotas.Lifetime = NumberRange.new(1.2, 1.8)
+\tgotas.Speed = NumberRange.new(50, 65)
+\tgotas.EmissionDirection = Enum.NormalId.Bottom
+\tgotas.Size = NumberSequence.new(0.3)
+\tgotas.Transparency = NumberSequence.new(0.35)
+\tgotas.Color = ColorSequence.new(Color3.fromRGB(180, 200, 225))
+\tgotas.Orientation = Enum.ParticleOrientation.VelocityParallel -- Inclina a gota com o vento!
+\tgotas.WindAffectsDrag = true -- Faz a chuva obedecer ao Workspace.GlobalWind!
+\tgotas.Drag = 0.4
+\tgotas.Parent = nuvemChuva
+
+\t-- 3. Sons de Chuva Contínua e Trovão
+\tlocal somChuva = Instance.new("Sound")
+\tsomChuva.SoundId = "rbxassetid://9112758565"
+\tsomChuva.Looped = true
+\tsomChuva.Volume = 0.4
+\tsomChuva.Parent = SoundService
+\tsomChuva:Play()
+
+\tlocal somTrovao = Instance.new("Sound")
+\tsomTrovao.SoundId = "rbxassetid://9114221580"
+\tsomTrovao.Volume = 0.85
+\tsomTrovao.Parent = SoundService
+
+\t-- 4. Loop paralelo para gerar relâmpagos aleatórios
+\ttask.spawn(function()
+\t\twhile true do
+\t\t\ttask.wait(math.random(4, 12)) -- Espera de 4 a 12 segundos entre raios
+
+\t\t\tlocal brilhoOriginal = Lighting.Brightness
+\t\t\tlocal corOriginal = atmosfera.Color
+
+\t\t\t-- Clarão do raio no céu (1 ou 2 piscadas rápidas)
+\t\t\tfor i = 1, math.random(1, 2) do
+\t\t\t\tLighting.Brightness = 8
+\t\t\t\tatmosfera.Color = Color3.fromRGB(220, 235, 255)
+\t\t\t\ttask.wait(0.08)
+
+\t\t\t\tLighting.Brightness = brilhoOriginal
+\t\t\t\tatmosfera.Color = corOriginal
+\t\t\t\ttask.wait(0.06)
+\t\t\tend
+
+\t\t\t-- Atraso realista entre a luz do raio e o som do trovão
+\t\t\ttask.wait(math.random(1, 3) * 0.4)
+\t\t\tsomTrovao.PlaybackSpeed = math.random(85, 115) / 100
+\t\t\tsomTrovao:Play()
+\t\tend
+\tend)
+end
+
+print("✅ Painel de Ambiente carregado! Cenário ativo: " .. cenarioEscolhido)`
+            },
+            {
+                id: "s10",
+                num: "SCRIPT #10",
+                category: "clima",
+                categoryLabel: "CLIMA • EXÓTICO",
+                accent: "#f72585",
+                title: "Cenário: Planeta Alienígena",
+                summary: "Cria uma atmosfera violeta com horizonte esverdeado e gravidade média de 110.",
+                cardHint: "<strong>Explorer:</strong> <code>ServerScriptService → Script</code>",
+                location: "No Explorer do Roblox Studio, vá até <code>ServerScriptService</code>, clique no <strong>+</strong> e adicione um <code>Script</code> normal.",
+                tip: "Ativa o cenário <code>\"PLANETA_ALIENIGENA\"</code> combinando luz roxa, neblina exótica, nuvens esverdeadas e <code>Workspace.Gravity = 110</code>.",
+                visualType: "alien",
+                code: `local Lighting = game:GetService("Lighting")
+local Workspace = game:GetService("Workspace")
+local SoundService = game:GetService("SoundService")
+
+-- Prepara os objetos visuais de céu e terreno automaticamente
+local atmosfera = Lighting:FindFirstChildOfClass("Atmosphere") or Instance.new("Atmosphere", Lighting)
+local terreno = Workspace:FindFirstChildOfClass("Terrain")
+local nuvens = terreno:FindFirstChildOfClass("Clouds") or Instance.new("Clouds", terreno)
+
+local cenarioEscolhido = "PLANETA_ALIENIGENA"
+
+if cenarioEscolhido == "PLANETA_ALIENIGENA" then
+\tLighting.ClockTime = 10
+\tLighting.Brightness = 2
+\tLighting.Ambient = Color3.fromRGB(90, 40, 110) -- Luz roxa
+\tLighting.OutdoorAmbient = Color3.fromRGB(120, 60, 140)
+
+\tatmosfera.Density = 0.5
+\tatmosfera.Color = Color3.fromRGB(180, 80, 255) -- Atmosfera violeta
+\tatmosfera.Decay = Color3.fromRGB(80, 200, 150) -- Horizonte esverdeado
+\tatmosfera.Haze = 4
+
+\tnuvens.Cover = 0.5
+\tnuvens.Color = Color3.fromRGB(150, 255, 200)
+
+\tWorkspace.Gravity = 110 -- Gravidade média
+\tWorkspace.GlobalWind = Vector3.new(-25, 10, 15)
+end
+
+print("✅ Painel de Ambiente carregado! Cenário ativo: " .. cenarioEscolhido)`
+            },
+            {
+                id: "s11",
+                num: "SCRIPT #11",
+                category: "clima",
+                categoryLabel: "CLIMA • CICLO DO TEMPO",
+                accent: "#10b981",
+                title: "Passar o Tempo (Ciclo de Dia e Noite)",
+                summary: "Faz o tempo avançar continuamente no Roblox alterando Lighting.ClockTime em um loop paralelo.",
+                cardHint: "<strong>Explorer:</strong> <code>ServerScriptService → Script</code>",
+                location: "No Explorer do Roblox Studio, vá até <code>ServerScriptService</code>, clique no <strong>+</strong> e adicione um <code>Script</code> normal.",
+                tip: "Para o dia passar mais rápido ou mais devagar, aumente ou diminua o incremento de <code>Lighting.ClockTime</code> (ex.: <code>0.05</code>) ou o tempo de espera em <code>task.wait(0.1)</code>.",
+                visualType: "timecycle",
+                code: `local Lighting = game:GetService("Lighting")
+
+-- 5. CICLO DE DIA E NOITE AUTOMÁTICO
+-- ============================================================================
+task.spawn(function()
+\twhile true do
+\t\tLighting.ClockTime = Lighting.ClockTime + 0.05 -- Aumente para o dia passar mais rápido
+\t\ttask.wait(0.1)
+\tend
+end)
+
+print("✅ Ciclo de dia e noite automático ativado!")`
+            }
+        ];
+
+        const STORAGE_KEY = "roblox_codehub_concluidos_v1";
+        let activeFilter = "todos";
+        let currentModalScriptId = null;
+
+        /**
+         * Gera a representação visual animada em SVG para cada tipo de script.
+         */
+        function renderVisualSvg(type) {
+            switch (type) {
+                case "lava":
+                    return `
+                    <svg width="240" height="96" viewBox="0 0 240 96" aria-hidden="true">
+                        <rect x="0" y="72" width="240" height="24" rx="4" fill="#ff5e1a" opacity="0.9" />
+                        <path d="M0 72 Q20 66 40 72 T80 72 T120 72 T160 72 T200 72 T240 72" fill="none" stroke="#fbbf24" stroke-width="2.5" />
+                        <g class="anim-lava-head">
+                            <rect x="111" y="22" width="18" height="18" rx="4" fill="#fbbf24" />
+                            <circle cx="117" cy="29" r="1.8" fill="#060913" />
+                            <circle cx="123" cy="29" r="1.8" fill="#060913" />
+                        </g>
+                        <rect class="anim-lava-left" x="95" y="43" width="10" height="16" rx="3" fill="#00f5d4" />
+                        <rect class="anim-lava-right" x="135" y="43" width="10" height="16" rx="3" fill="#00f5d4" />
+                        <rect class="anim-lava-leg" x="114" y="43" width="12" height="18" rx="3" fill="#38bdf8" />
+                    </svg>`;
+
+                case "jump":
+                    return `
+                    <svg width="240" height="96" viewBox="0 0 240 96" aria-hidden="true">
+                        <line x1="20" y1="80" x2="220" y2="80" stroke="rgba(255,255,255,0.18)" stroke-width="3" stroke-linecap="round" />
+                        <line class="anim-speed-streak" x1="80" y1="54" x2="115" y2="54" stroke="#00f5d4" stroke-width="2.5" stroke-linecap="round" />
+                        <line class="anim-speed-streak" x1="70" y1="65" x2="100" y2="65" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" />
+                        <g class="anim-jump-runner">
+                            <rect x="108" y="34" width="16" height="16" rx="4" fill="#00f5d4" />
+                            <rect x="109" y="52" width="14" height="18" rx="4" fill="#38bdf8" />
+                        </g>
+                    </svg>`;
+
+                case "blocks":
+                    return `
+                    <svg width="240" height="96" viewBox="0 0 240 96" aria-hidden="true">
+                        <rect x="24" y="54" width="38" height="14" rx="4" fill="#f72585" />
+                        <rect class="anim-blk-1" x="74" y="54" width="38" height="14" rx="4" fill="#38bdf8" />
+                        <rect class="anim-blk-2" x="122" y="54" width="38" height="14" rx="4" fill="#00f5d4" />
+                        <rect class="anim-blk-3" x="170" y="54" width="38" height="14" rx="4" fill="#a855f7" />
+                    </svg>`;
+
+                case "ice":
+                    return `
+                    <svg width="240" height="96" viewBox="0 0 240 96" aria-hidden="true">
+                        <rect x="36" y="68" width="168" height="12" rx="5" fill="#22d3ee" opacity="0.85" />
+                        <line x1="50" y1="74" x2="190" y2="74" stroke="#ffffff" stroke-width="2" stroke-dasharray="10 8" opacity="0.7" />
+                        <g class="anim-ice-skater">
+                            <circle cx="120" cy="34" r="8" fill="#00f5d4" />
+                            <rect x="113" y="44" width="14" height="15" rx="3" fill="#38bdf8" />
+                            <line x1="108" y1="63" x2="132" y2="63" stroke="#e0f2fe" stroke-width="3" stroke-linecap="round" />
+                        </g>
+                    </svg>`;
+
+                case "sunny":
+                    return `
+                    <svg width="240" height="96" viewBox="0 0 240 96" aria-hidden="true">
+                        <rect x="0" y="74" width="240" height="22" fill="#10b981" opacity="0.28" />
+                        <g class="anim-sun">
+                            <circle cx="176" cy="34" r="15" fill="#fbbf24" />
+                            <line x1="176" y1="11" x2="176" y2="16" stroke="#fbbf24" stroke-width="2.5" stroke-linecap="round" />
+                            <line x1="176" y1="52" x2="176" y2="57" stroke="#fbbf24" stroke-width="2.5" stroke-linecap="round" />
+                            <line x1="153" y1="34" x2="158" y2="34" stroke="#fbbf24" stroke-width="2.5" stroke-linecap="round" />
+                            <line x1="194" y1="34" x2="199" y2="34" stroke="#fbbf24" stroke-width="2.5" stroke-linecap="round" />
+                        </g>
+                        <g class="anim-cloud-soft">
+                            <ellipse cx="92" cy="44" rx="28" ry="11" fill="#ffffff" opacity="0.85" />
+                            <circle cx="84" cy="38" r="11" fill="#ffffff" opacity="0.85" />
+                        </g>
+                    </svg>`;
+
+                case "sunset":
+                    return `
+                    <svg width="240" height="96" viewBox="0 0 240 96" aria-hidden="true">
+                        <defs>
+                            <linearGradient id="sunsetGrad" x1="0" y1="0" x2="0" y2="1">
+                                <stop offset="0%" stop-color="#f72585" stop-opacity="0.35" />
+                                <stop offset="100%" stop-color="#ff5e1a" stop-opacity="0.1" />
+                            </linearGradient>
+                        </defs>
+                        <rect width="240" height="96" fill="url(#sunsetGrad)" />
+                        <circle class="anim-sunset-orb" cx="120" cy="52" r="22" fill="#ff5e1a" />
+                        <rect x="0" y="72" width="240" height="24" fill="#1e1b4b" />
+                    </svg>`;
+
+                case "nightfog":
+                    return `
+                    <svg width="240" height="96" viewBox="0 0 240 96" aria-hidden="true">
+                        <circle cx="182" cy="28" r="10" fill="#cbd5e1" opacity="0.6" />
+                        <rect class="anim-fog" x="20" y="42" width="120" height="12" rx="6" fill="#94a3b8" />
+                        <rect class="anim-fog" x="75" y="60" width="140" height="14" rx="7" fill="#64748b" />
+                    </svg>`;
+
+                case "moon":
+                    return `
+                    <svg width="240" height="96" viewBox="0 0 240 96" aria-hidden="true">
+                        <circle cx="48" cy="24" r="2" fill="#ffffff" />
+                        <circle cx="192" cy="22" r="2.5" fill="#38bdf8" />
+                        <circle cx="155" cy="40" r="1.8" fill="#ffffff" />
+                        <rect x="0" y="80" width="240" height="16" fill="#334155" />
+                        <g class="anim-low-grav">
+                            <rect x="110" y="44" width="20" height="24" rx="6" fill="#38bdf8" />
+                            <circle cx="120" cy="36" r="7" fill="#e2e8f0" />
+                        </g>
+                    </svg>`;
+
+                case "storm":
+                    return `
+                    <svg width="240" height="96" viewBox="0 0 240 96" aria-hidden="true">
+                        <ellipse cx="120" cy="30" rx="54" ry="16" fill="#475569" />
+                        <polygon class="anim-bolt" points="118,42 106,62 118,62 110,82 132,56 120,56" fill="#fbbf24" />
+                        <g class="anim-rain">
+                            <line x1="76" y1="48" x2="70" y2="62" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" />
+                            <line x1="154" y1="48" x2="148" y2="62" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" />
+                            <line x1="176" y1="50" x2="170" y2="64" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" />
+                        </g>
+                    </svg>`;
+
+                case "alien":
+                    return `
+                    <svg width="240" height="96" viewBox="0 0 240 96" aria-hidden="true">
+                        <g class="anim-alien">
+                            <circle cx="120" cy="48" r="24" fill="#a855f7" opacity="0.85" />
+                            <ellipse cx="120" cy="48" rx="44" ry="10" fill="none" stroke="#00f5d4" stroke-width="2.5" transform="rotate(-18 120 48)" />
+                            <circle cx="112" cy="45" r="3" fill="#00f5d4" />
+                            <circle cx="128" cy="45" r="3" fill="#00f5d4" />
+                        </g>
+                    </svg>`;
+
+                case "timecycle":
+                default:
+                    return `
+                    <svg width="240" height="96" viewBox="0 0 240 96" aria-hidden="true">
+                        <circle cx="120" cy="64" r="38" fill="none" stroke="rgba(255,255,255,0.16)" stroke-width="1.5" stroke-dasharray="4 4" />
+                        <line x1="20" y1="64" x2="220" y2="64" stroke="rgba(255,255,255,0.22)" stroke-width="1.5" />
+                        <g class="anim-orbit">
+                            <circle cx="120" cy="26" r="8" fill="#fbbf24" />
+                            <circle cx="120" cy="102" r="7" fill="#38bdf8" />
+                        </g>
+                    </svg>`;
+            }
+        }
+
+        /**
+         * Carrega os IDs de scripts concluídos do localStorage.
+         */
+        function getCompletedIds() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                const parsed = raw ? JSON.parse(raw) : [];
+                return Array.isArray(parsed) ? parsed : [];
+            } catch (err) {
+                console.warn("Erro ao ler progresso do localStorage:", err);
+                return [];
+            }
+        }
+
+        /**
+         * Salva os IDs concluídos no localStorage e atualiza o contador.
+         */
+        function saveCompletedIds(ids) {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(ids));
+            } catch (err) {
+                console.warn("Erro ao salvar progresso no localStorage:", err);
+            }
+            updateProgressCounter();
+            syncModalDoneButton();
+        }
+
+        /**
+         * Alterna o estado de concluído de um script.
+         */
+        function toggleScriptDone(scriptId) {
+            const current = getCompletedIds();
+            const exists = current.includes(scriptId);
+            const updated = exists ? current.filter((id) => id !== scriptId) : [...current, scriptId];
+            saveCompletedIds(updated);
+
+            const cardEl = document.querySelector(`.script-card[data-id="${scriptId}"]`);
+            if (cardEl) {
+                cardEl.classList.toggle("completed", !exists);
+            }
+        }
+
+        /**
+         * Atualiza o texto do contador no topo.
+         */
+        function updateProgressCounter() {
+            const count = getCompletedIds().length;
+            const total = SCRIPTS_ROBLOX.length;
+            const counterEl = document.getElementById("contador-concluidas");
+            if (counterEl) {
+                counterEl.textContent = `${count} / ${total} CONCLUÍDOS`;
+            }
+        }
+
+        /**
+         * Renderiza todos os cards na grade aplicando o filtro ativo.
+         */
+        function renderCards() {
+            const grid = document.getElementById("scriptsGrid");
+            if (!grid) return;
+
+            const completed = getCompletedIds();
+            const filtered = SCRIPTS_ROBLOX.filter((item) => {
+                if (activeFilter === "todos") return true;
+                return item.category === activeFilter;
+            });
+
+            grid.innerHTML = filtered
+                .map((item, idx) => {
+                    const isDone = completed.includes(item.id);
+                    return `
+                    <article
+                        class="script-card ${isDone ? "completed" : ""}"
+                        data-id="${item.id}"
+                        data-cat="${item.category}"
+                        style="--accent: ${item.accent}; animation-delay: ${Math.min(idx * 0.04, 0.4)}s;"
+                        tabindex="0"
+                        role="button"
+                        aria-label="Abrir código de ${item.title}"
+                    >
+                        <div>
+                            <div class="card-top">
+                                <span class="script-num">${item.num} • ${item.categoryLabel}</span>
+                                <button
+                                    type="button"
+                                    class="check-done"
+                                    title="Marcar como concluído"
+                                    aria-label="Marcar ${item.title} como concluído"
+                                >
+                                    <i class="fas fa-check"></i>
+                                </button>
+                            </div>
+
+                            <div class="visual-stage">
+                                ${renderVisualSvg(item.visualType)}
+                            </div>
+
+                            <h3>${item.title}</h3>
+                            <p>${item.summary}</p>
+
+                            <div class="card-meta-box">
+                                ${item.cardHint}
+                            </div>
+                        </div>
+
+                        <div class="card-footer">
+                            <span class="tech-tag">LUAU • ROBLOX STUDIO</span>
+                            <span class="open-cta">Ver Código <i class="fas fa-terminal"></i></span>
+                        </div>
+                    </article>`;
+                })
+                .join("");
+
+            // Vincula eventos de clique nos cards e nos botões de concluído
+            grid.querySelectorAll(".script-card").forEach((card) => {
+                const scriptId = card.dataset.id;
+
+                const checkBtn = card.querySelector(".check-done");
+                if (checkBtn) {
+                    checkBtn.addEventListener("click", (e) => {
+                        e.stopPropagation();
+                        toggleScriptDone(scriptId);
+                    });
+                }
+
+                card.addEventListener("click", () => openCodeModal(scriptId));
+                card.addEventListener("keydown", (e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                        e.preventDefault();
+                        openCodeModal(scriptId);
+                    }
+                });
+            });
+        }
+
+        /**
+         * Abre a janela modal com os detalhes, instruções e código Luau completo.
+         */
+        function openCodeModal(scriptId) {
+            const item = SCRIPTS_ROBLOX.find((s) => s.id === scriptId);
+            if (!item) return;
+
+            currentModalScriptId = scriptId;
+            const modal = document.getElementById("codeModal");
+            const panel = document.getElementById("modalPanel");
+
+            panel.style.setProperty("--modal-accent", item.accent);
+            document.getElementById("modalBadge").textContent = `${item.num} • ${item.categoryLabel}`;
+            document.getElementById("modalTitle").textContent = item.title;
+            document.getElementById("modalLocation").innerHTML = item.location;
+            document.getElementById("modalTip").innerHTML = item.tip;
+            document.getElementById("modalCodeBlock").textContent = item.code;
+            document.getElementById("modalStatusMsg").textContent = "";
+
+            const copyBtn = document.getElementById("copyCodeBtn");
+            const copyText = document.getElementById("copyBtnText");
+            copyBtn.classList.remove("copied");
+            copyText.textContent = "Copiar Código";
+
+            syncModalDoneButton();
+            modal.classList.add("open");
+            document.body.style.overflow = "hidden";
+        }
+
+        /**
+         * Fecha a janela modal.
+         */
+        function closeCodeModal() {
+            const modal = document.getElementById("codeModal");
+            modal.classList.remove("open");
+            document.body.style.overflow = "";
+            currentModalScriptId = null;
+        }
+
+        /**
+         * Sincroniza o botão de concluído dentro do modal.
+         */
+        function syncModalDoneButton() {
+            if (!currentModalScriptId) return;
+            const isDone = getCompletedIds().includes(currentModalScriptId);
+            const btn = document.getElementById("modalToggleDoneBtn");
+            const textEl = document.getElementById("modalDoneText");
+
+            btn.classList.toggle("is-done", isDone);
+            textEl.textContent = isDone ? "Concluído ✓" : "Marcar como concluído";
+        }
+
+        /**
+         * Copia o código Luau atual para a área de transferência com fallback compatível com iframe.
+         */
+        function copyCurrentCode() {
+            const codeEl = document.getElementById("modalCodeBlock");
+            const statusMsg = document.getElementById("modalStatusMsg");
+            const copyBtn = document.getElementById("copyCodeBtn");
+            const copyText = document.getElementById("copyBtnText");
+
+            if (!codeEl) return;
+            const textToCopy = codeEl.textContent;
+
+            try {
+                const tempTextarea = document.createElement("textarea");
+                tempTextarea.value = textToCopy;
+                tempTextarea.setAttribute("readonly", "");
+                tempTextarea.style.position = "fixed";
+                tempTextarea.style.left = "-9999px";
+                document.body.appendChild(tempTextarea);
+                tempTextarea.select();
+                const ok = document.execCommand("copy");
+                document.body.removeChild(tempTextarea);
+
+                if (!ok && navigator.clipboard && navigator.clipboard.writeText) {
+                    navigator.clipboard.writeText(textToCopy);
+                }
+
+                copyBtn.classList.add("copied");
+                copyText.textContent = "Copiado!";
+                statusMsg.style.color = "#6ee7b7";
+                statusMsg.textContent = "Código copiado! Cole dentro do seu Script no Roblox Studio.";
+
+                setTimeout(() => {
+                    copyBtn.classList.remove("copied");
+                    copyText.textContent = "Copiar Código";
+                }, 2000);
+            } catch (err) {
+                statusMsg.style.color = "#fda4af";
+                statusMsg.textContent = "Selecione o código manualmente e use Ctrl+C / Cmd+C.";
+            }
+        }
+
+        // Eventos dos filtros
+        document.querySelectorAll(".filter-btn").forEach((btn) => {
+            btn.addEventListener("click", () => {
+                document.querySelectorAll(".filter-btn").forEach((b) => b.classList.remove("active"));
+                btn.classList.add("active");
+                activeFilter = btn.dataset.filter;
+                renderCards();
+            });
+        });
+
+        // Eventos do modal
+        document.getElementById("closeModalBtn").addEventListener("click", closeCodeModal);
+        document.getElementById("codeModal").addEventListener("click", (e) => {
+            if (e.target.id === "codeModal") {
+                closeCodeModal();
+            }
+        });
+        document.addEventListener("keydown", (e) => {
+            if (e.key === "Escape") {
+                closeCodeModal();
+            }
+        });
+        document.getElementById("copyCodeBtn").addEventListener("click", copyCurrentCode);
+        document.getElementById("modalToggleDoneBtn").addEventListener("click", () => {
+            if (currentModalScriptId) {
+                toggleScriptDone(currentModalScriptId);
+            }
+        });
+
+        // Inicialização
+        updateProgressCounter();
+        renderCards();
+    </script>
+</body>
+
+</html>
