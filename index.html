@@ -678,6 +678,91 @@
             margin-bottom: 12px;
         }
 
+        /* Representação visual: Som / Ondas sonoras */
+        .visual-som {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 14px;
+            padding: 16px;
+            background: rgba(6, 9, 19, 0.75);
+            border: 1px solid rgba(255, 255, 255, 0.07);
+            border-radius: 12px;
+            margin-bottom: 16px;
+        }
+
+        .speaker-box {
+            width: 44px;
+            height: 44px;
+            border-radius: 10px;
+            background: rgba(0, 245, 212, 0.14);
+            border: 1px solid rgba(0, 245, 212, 0.4);
+            color: var(--cyan);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            animation: pulseSpeaker 1.2s ease-in-out infinite;
+        }
+
+        .sound-bars {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            height: 32px;
+        }
+
+        .sound-bar {
+            width: 5px;
+            height: 10px;
+            border-radius: 999px;
+            background: linear-gradient(180deg, var(--cyan), var(--purple));
+            animation: equalizador 0.9s ease-in-out infinite;
+        }
+
+        .sound-bar:nth-child(2) {
+            animation-delay: 0.15s;
+        }
+
+        .sound-bar:nth-child(3) {
+            animation-delay: 0.3s;
+        }
+
+        .sound-bar:nth-child(4) {
+            animation-delay: 0.45s;
+        }
+
+        .sound-bar:nth-child(5) {
+            animation-delay: 0.6s;
+        }
+
+        @keyframes pulseSpeaker {
+
+            0%,
+            100% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.08);
+            }
+        }
+
+        @keyframes equalizador {
+
+            0%,
+            100% {
+                height: 8px;
+                opacity: 0.65;
+            }
+
+            50% {
+                height: 30px;
+                opacity: 1;
+            }
+        }
+
+
         /* Caixa de dica visual / localização rápida no card */
         .card-meta-box {
             background: rgba(9, 14, 28, 0.85);
@@ -1065,13 +1150,13 @@
     <div class="container">
         <header class="hub-header">
             <span class="academy-badge"><i class="fas fa-gamepad"></i> ROBLOX STUDIO // BIBLIOTECA LUAU</span>
-           
+
             <h1>Central de Códigos Roblox</h1>
             <p class="hub-subtitle">
                 Clique em qualquer card para abrir a janela interativa com o código Luau pronto para copiar, onde criar
                 o script no Explorer e como personalizar cada efeito.
             </p>
-             <span class="academy-badge"><i class="fas fa-gamepad"></i> DESENVOLVIDO POR CRIEGAMES</span>
+            <span class="academy-badge"><i class="fas fa-gamepad"></i> DESENVOLVIDO POR CRIEGAMES</span>
         </header>
 
         <!-- Barra de Filtros e Progresso -->
@@ -1619,7 +1704,44 @@ task.spawn(function()
 end)
 
 print("✅ Ciclo de dia e noite automático ativado!")`
+            },
+            {
+                id: "s12",
+                num: "SCRIPT #12",
+                category: "mecanicas",
+                categoryLabel: "SOM • COLISÃO",
+                accent: "#00f5d4",
+                title: "Som ao Encostar (Chegada)",
+                summary: "Toca um som no Workspace quando um jogador encosta na parte de chegada e mostra como trocar o ID do áudio.",
+                cardHint: "<strong>Explorer:</strong> <code>Workspace → Part (Chegada) → Script</code>",
+                location: "No Explorer do Roblox Studio, selecione a <code>Part</code> de chegada dentro de <code>Workspace</code>, clique no <strong>+</strong> e adicione um <code>Script</code> normal.",
+                tip: "Para trocar o som, abra a <strong>Caixa de Ferramentas (Toolbox)</strong> no Roblox Studio, vá na aba <strong>Áudio</strong>, escolha o som desejado e substitua o número dentro de <code>rbxassetid://...</code>. Descomente <code>-- chegada:Destroy()</code> se quiser que a peça suma após tocar.",
+                visualType: "sound",
+                code: `local chegada = script.Parent -- Define o objeto chegada
+
+local som = Instance.new("Sound") -- Cria um novo som
+som.SoundId = "rbxassetid://142376088" -- Seleciona o som que vai ser usado (troque pelo ID na Caixa de Ferramentas)
+
+-- Sugestões para o aluno pegar IDs na aba Áudio da Caixa de Ferramentas (Toolbox) do Roblox Studio:
+-- [Som de vitória / fase concluída]: -- som.SoundId = "rbxassetid://ID_AQUI"
+-- [Som de moeda / item coletado]:    -- som.SoundId = "rbxassetid://ID_AQUI"
+-- [Som de alerta / erro / impacto]:  -- som.SoundId = "rbxassetid://ID_AQUI"
+-- [Música / ambiente de fundo]:      -- som.SoundId = "rbxassetid://ID_AQUI"
+
+som.Looped = false -- Define se vai ficar tocando pra sempre
+som.Parent = workspace
+
+chegada.Touched:Connect(function(hit) -- Testa a colisão do objeto chegada
+\tif hit and hit.Parent and hit.Parent:FindFirstChild("Humanoid") then -- Se colidir com um humanoide
+\t\tlocal player = game.Players:GetPlayerFromCharacter(hit.Parent) -- Define o jogador
+\t\tif player then
+\t\t\tsom:Play()
+\t\t\t-- chegada:Destroy()
+\t\tend
+\tend
+end)`
             }
+
         ];
 
         const STORAGE_KEY = "roblox_codehub_concluidos_v1";
@@ -1765,6 +1887,19 @@ print("✅ Ciclo de dia e noite automático ativado!")`
                             <circle cx="120" cy="102" r="7" fill="#38bdf8" />
                         </g>
                     </svg>`;
+                case "sound":
+                    return `
+                    <div class="visual-som" style="margin-bottom:0; width:100%; height:100%; background:transparent; border:none;">
+                        <div class="speaker-box"><i class="fas fa-volume-high"></i></div>
+                        <div class="sound-bars">
+                            <span class="sound-bar"></span>
+                            <span class="sound-bar"></span>
+                            <span class="sound-bar"></span>
+                            <span class="sound-bar"></span>
+                            <span class="sound-bar"></span>
+                        </div>
+                    </div>`;
+
             }
         }
 
