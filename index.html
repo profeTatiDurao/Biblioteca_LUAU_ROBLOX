@@ -664,6 +664,24 @@
             transform-origin: 120px 64px;
         }
 
+
+        /* Animação 13: Motor de Física / Plataforma Giratória */
+        @keyframes motorSpin {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        .anim-motor-rotor {
+            animation: motorSpin 2.6s linear infinite;
+            transform-origin: 120px 54px;
+        }
+
+
         .script-card h3 {
             font-family: 'Space Grotesk', sans-serif;
             font-size: 1.24rem;
@@ -1740,7 +1758,47 @@ chegada.Touched:Connect(function(hit) -- Testa a colisão do objeto chegada
 \t\tend
 \tend
 end)`
+            }, {
+                id: "s13",
+                num: "FÍSICA #13",
+                category: "mecanicas",
+                categoryLabel: "FÍSICA • HINGECONSTRAINT",
+                accent: "#a855f7",
+                title: "Plataforma Giratória com Motor (Sem Script)",
+                summary: "Configura um HingeConstraint no modo Motor entre uma base ancorada e uma plataforma solta para girar continuamente.",
+                cardHint: "<strong>Base:</strong> Ancorada + <code>Attachment1</code> • <strong>Plataforma:</strong> Solta + <code>Attachment0</code>",
+                location: "No Explorer, coloque <code>Attachment1</code> dentro da base (<strong>Anchored = true</strong>), coloque <code>Attachment0</code> dentro da plataforma giratória (<strong>Anchored = false</strong>) e crie um <code>HingeConstraint</code> ligando <code>Attachment0</code> e <code>Attachment1</code>.",
+                tip: "<strong>Como configurar o Motor:</strong> em <code>HingeConstraint</code>, deixe <code>ActuatorType = Motor</code>, <code>MotorMaxTorque = inf</code> (para girar sempre), <code>MotorMaxAcceleration = 500000</code> e aumente <code>AngularVelocity</code> para girar mais rápido. Para inverter o sentido, ajuste em <code>CFrame &gt; Orientation</code> dos Attachments (ex.: <code>0, 0, 90</code> e <code>0, 0, -90</code>).<br><br><strong>Girar em torno de si mesmo (como um planeta):</strong> crie uma parte central pequena e invisível (ou núcleo/suporte) com <code>Anchored = true</code> e <code>CanCollide = false</code> no centro do planeta com <code>Attachment1</code>, e deixe o <strong>planeta</strong> com <code>Anchored = false</code> e <code>Attachment0</code> no mesmo centro, ligados pelo <code>HingeConstraint</code> no modo <code>Motor</code>. Assim ele gira no próprio eixo sem cair ou sair voando.",
+                visualType: "motor",
+                code: `-- ESTE CARD NÃO USA SCRIPT LUA!
+-- Configure diretamente no Explorer e na janela Propriedades do Roblox Studio:
+
+1. BASE (ex.: BasePlataformaGiratoria):
+   - Anchored = ATIVADO (true)
+   - Insira dentro dela: Attachment1
+
+2. PLATAFORMA GIRATÓRIA (ex.: cPlataformaGiratoria):
+   - Anchored = DESATIVADO (false)  <-- OBRIGATÓRIO para girar!
+   - Insira dentro dela: Attachment0
+
+3. HINGE CONSTRAINT:
+   - Insira um HingeConstraint (ex.: dentro de cPlataformaGiratoria)
+   - Attachment0 -> aponte para o Attachment0 da plataforma
+   - Attachment1 -> aponte para o Attachment1 da base
+   - ActuatorType = Motor
+   - MotorMaxTorque = inf
+   - MotorMaxAcceleration = 500000
+   - AngularVelocity = 1  (quanto maior o número, mais rápido gira)
+
+4. MUDAR DIREÇÃO DO GIRO:
+   - Acesse as propriedades do Attachment -> CFrame -> Orientation
+   - Exemplo: deixe uma orientação positiva (ex.: 0, 0, 90) e outra negativa (ex.: 0, 0, -90), alterando o valor/sinal conforme o eixo desejado.
+
+5. GIRAR EM TORNO DE SI MESMO (COMO UM PLANETA):
+   - Coloque uma Part central pequena (Transparency = 1, CanCollide = false, Anchored = true) no centro do planeta com Attachment1.
+   - Deixe a Part do planeta com Anchored = false e Attachment0 no centro, conectadas pelo HingeConstraint (ActuatorType = Motor, MotorMaxTorque = inf).`
             }
+
 
         ];
 
@@ -1899,6 +1957,18 @@ end)`
                             <span class="sound-bar"></span>
                         </div>
                     </div>`;
+                case "motor":
+                    return `
+                    <svg width="240" height="96" viewBox="0 0 240 96" aria-hidden="true">
+                        <rect x="96" y="74" width="48" height="14" rx="4" fill="#64748b" />
+                        <line x1="120" y1="54" x2="120" y2="74" stroke="#94a3b8" stroke-width="4" />
+                        <g class="anim-motor-rotor">
+                            <rect x="74" y="48" width="92" height="12" rx="5" fill="#a855f7" />
+                            <circle cx="120" cy="54" r="11" fill="#00f5d4" />
+                            <circle cx="120" cy="54" r="4" fill="#060913" />
+                        </g>
+                    </svg>`;
+
 
             }
         }
